@@ -126,7 +126,7 @@ for (const [axis, direction] of [['x', 1], ['x', -1], ['y', 1], ['y', -1]]) {
             ? `for (const row of maze) row[${wall}] = 1;`
             : `maze[${wall}].fill(1);`);
         const key = axis === 'x' ? (direction > 0 ? 'd' : 'a') : (direction > 0 ? 's' : 'w');
-        run(`keys.${key} = true; updatePlayers(0.1);`);
+        run(`keys.${key} = true; updatePlayers(3 / PLAYER_SPEED);`);
         const position = run(`p.${axis}`);
         assert.ok(direction > 0 ? position < wall * 6 : position > (wall + 1) * 6,
             'player crossed a complete wall in one frame');
@@ -143,17 +143,20 @@ test('collision padding stays inside players on small screens', () => {
     `), false);
 });
 
-test('movement covers the requested distance in an open maze', () => {
-    const run = loadGame();
-    assert.equal(run(`
-        CELL_SIZE = 6; OFFSET_X = 0; OFFSET_Y = 0;
-        maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
-        const p = { x: 18.9, y: 18.9, size: 4.2 };
-        players = [p, { x: 90, y: 90, size: 4.2 }];
-        keys.d = true;
-        updatePlayers(0.1);
-        Math.abs(p.x - 36.9) < 1e-9;
-    `), true);
+test('movement covers the same distance in maze cells at different viewport sizes', () => {
+    for (const cellSize of [6, 25]) {
+        const run = loadGame();
+        const distance = run(`
+            CELL_SIZE = ${cellSize}; OFFSET_X = 0; OFFSET_Y = 0;
+            maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+            const p = { x: 3 * CELL_SIZE, y: 3 * CELL_SIZE, size: 0.7 * CELL_SIZE };
+            players = [p, { x: 15 * CELL_SIZE, y: 15 * CELL_SIZE, size: p.size }];
+            keys.d = true;
+            updatePlayers(0.1);
+            p.x / CELL_SIZE - 3;
+        `);
+        assert.ok(Math.abs(distance - 0.72) < 1e-9);
+    }
 });
 
 test('a player wins when one frame crosses the goal on a small screen', () => {
@@ -184,7 +187,7 @@ for (const [blueX, outcome, label] of [
                 { x: 8, y: 11, size: 0.7, name: 'RED' },
             ];
             keys.d = keys.ArrowRight = true;
-            updatePlayers(0.05);
+            updatePlayers(9 / PLAYER_SPEED);
         `);
         assert.equal(run('winner'), outcome);
     });
@@ -209,7 +212,7 @@ for (const [player, horizontal, vertical] of [[0, 'd', 's'], [1, 'ArrowRight', '
             `);
         }
 
-        assert.ok(Math.abs(distance(false) - 9) < 1e-9);
+        assert.ok(Math.abs(distance(false) - 7.2) < 1e-9);
         assert.ok(Math.abs(distance(true) - distance(false)) < 1e-9,
             'diagonal input grants extra movement speed');
     });

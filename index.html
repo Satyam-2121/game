@@ -100,7 +100,7 @@
         const GRID_SIZE = 21; // Must be odd for proper maze generation
         const FLASH_INTERVAL = 3000; // ms between flashes
         const FLASH_DURATION = 400; // ms walls stay visible
-        const PLAYER_SPEED = 180; // pixels per second
+        const PLAYER_SPEED = 7.2; // maze cells per second
         const PLAYER_SIZE_RATIO = 0.7; // Player size relative to cell
 
         // Colors
@@ -397,7 +397,7 @@
         function updatePlayers(dt) {
             if (gameOver) return;
 
-            const moveAmount = PLAYER_SPEED * dt;
+            const moveAmount = PLAYER_SPEED * CELL_SIZE * dt;
 
             // Player 1 (WASD)
             const p1dx = Number(keys.d) - Number(keys.a);
