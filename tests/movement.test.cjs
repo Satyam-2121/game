@@ -8,7 +8,10 @@ function loadGame(fillRect = () => {}) {
     const inputHandlers = {};
     const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-    const element = { classList: { add() {}, remove() {} } };
+    const element = {
+        classList: { add() {}, remove() {} },
+        addEventListener(type, handler) { inputHandlers[type] = handler; },
+    };
     const canvas = { getContext: () => ({ fillRect, strokeRect() {} }) };
     const context = vm.createContext({
         window: { innerWidth: 800, innerHeight: 600, addEventListener() {} },
@@ -29,6 +32,7 @@ function loadGame(fillRect = () => {}) {
         context.document.hidden = hidden;
         inputHandlers.visibilitychange();
     };
+    run.clickRestart = () => inputHandlers.click();
     return run;
 }
 
@@ -67,6 +71,15 @@ test('a held space key leaves the result visible until a fresh press', () => {
     run.key('keydown', { key: ' ', repeat: false });
     assert.equal(run('gameOver'), false);
     assert.equal(run('winner'), null);
+});
+
+test('the restart button begins a new race and clears held keys', () => {
+    const run = loadGame();
+    run("gameOver = true; winner = 'BLUE'; keys.d = true;");
+    run.clickRestart();
+    assert.equal(run("gameOver"), false);
+    assert.equal(run("winner"), null);
+    assert.equal(run("keys.d"), false);
 });
 
 test('maze walls flash every three seconds and restart with the walls hidden', () => {

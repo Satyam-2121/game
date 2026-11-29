@@ -63,9 +63,19 @@
 
         #restart-hint {
             font-family: Arial, sans-serif;
-            font-size: 24px;
-            color: #888888;
-            margin-top: 40px;
+            font-size: 18px;
+            color: #FFFFFF;
+            background-color: #202020;
+            border: 1px solid #AAAAAA;
+            border-radius: 4px;
+            padding: 8px 16px;
+            margin-top: 24px;
+            cursor: pointer;
+        }
+
+        #restart-hint:focus-visible {
+            outline: 2px solid #FFFFFF;
+            outline-offset: 4px;
         }
 
         #controls-hint {
@@ -86,7 +96,7 @@
     
     <div id="overlay">
         <div id="winner-text"></div>
-        <div id="restart-hint">Press SPACE to play again</div>
+        <button id="restart-hint" type="button">Play again (Space)</button>
     </div>
 
     <div id="controls-hint">
@@ -117,6 +127,7 @@
         const ctx = canvas.getContext('2d');
         const overlay = document.getElementById('overlay');
         const winnerText = document.getElementById('winner-text');
+        const restartButton = document.getElementById('restart-hint');
 
         let CELL_SIZE;
         let OFFSET_X;
@@ -585,6 +596,7 @@
         }
 
         // Start the game
+        restartButton.addEventListener('click', restartGame);
         initGame();
         requestAnimationFrame(gameLoop);
     </script>
