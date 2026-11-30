@@ -49,6 +49,23 @@ test('starting or resuming the tab does not advance the game for unplayed time',
     assert.equal(run('gameLoop(8050); flashTimer'), 100);
 });
 
+test('a finished race stops repainting until resize or restart', () => {
+    let draws = 0;
+    const run = loadGame(() => { draws++; });
+    run('gameLoop(1000); gameOver = true;');
+    const playingDraws = draws;
+    run('gameLoop(1050); gameLoop(1100);');
+    assert.equal(draws, playingDraws);
+
+    run('window.innerWidth = 640; resizeCanvas();');
+    assert.ok(draws > playingDraws);
+    const resizedDraws = draws;
+
+    run.clickRestart();
+    assert.equal(run('gameLoop(9000); flashTimer'), 0);
+    assert.ok(draws > resizedDraws);
+});
+
 test('browser shortcuts do not move players or consume the shortcut', () => {
     const run = loadGame();
     for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {

@@ -156,6 +156,7 @@
                     player.y = OFFSET_Y + ((player.y - previousOffsetY) / previousCellSize) * CELL_SIZE;
                     player.size = CELL_SIZE * PLAYER_SIZE_RATIO;
                 }
+                if (gameOver) render();
             }
         }
 
@@ -561,18 +562,17 @@
         });
 
         function gameLoop(timestamp) {
-            const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
-            lastTime = timestamp;
-
-            // Cap delta time to prevent huge jumps
-            const cappedDt = Math.min(dt, 0.1);
-
-            if (!gameOver && !document.hidden) {
+            if (gameOver || document.hidden) {
+                lastTime = null;
+            } else {
+                const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
+                lastTime = timestamp;
+                // Cap delta time to prevent huge jumps.
+                const cappedDt = Math.min(dt, 0.1);
                 updateFlash(cappedDt);
                 updatePlayers(cappedDt);
+                render();
             }
-
-            render();
 
             requestAnimationFrame(gameLoop);
         }
@@ -592,6 +592,7 @@
 
         function restartGame() {
             resetKeys();
+            lastTime = null;
             initGame();
         }
 
