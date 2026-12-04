@@ -14,8 +14,13 @@ function loadGame(fillRect = () => {}) {
     };
     const canvas = { getContext: () => ({ fillRect, strokeRect() {} }) };
     const context = vm.createContext({
-        window: { innerWidth: 800, innerHeight: 600, addEventListener() {} },
+        window: {
+            innerWidth: 800,
+            innerHeight: 600,
+            addEventListener(type, handler) { inputHandlers[type] = handler; },
+        },
         document: {
+            hasFocus: () => true,
             getElementById: id => id === 'gameCanvas' ? canvas : element,
             addEventListener(type, handler) { inputHandlers[type] = handler; },
         },
@@ -33,6 +38,7 @@ function loadGame(fillRect = () => {}) {
         inputHandlers.visibilitychange();
     };
     run.clickRestart = () => inputHandlers.click();
+    run.setFocused = focused => inputHandlers[focused ? 'focus' : 'blur']();
     return run;
 }
 
@@ -64,6 +70,24 @@ test('a finished race stops repainting until resize or restart', () => {
     run.clickRestart();
     assert.equal(run('gameLoop(9000); flashTimer'), 0);
     assert.ok(draws > resizedDraws);
+});
+
+test('an unfocused window pauses a visible wall flash and hides its walls', () => {
+    const fills = [];
+    const run = loadGame(function () { fills.push(this.fillStyle); });
+    run('gameLoop(1000); updateFlash(3); render();');
+    assert.ok(fills.includes('#FFFFFF'));
+    run.key('keydown', { key: 'd' });
+    fills.length = 0;
+    run.setFocused(false);
+    assert.ok(fills.length > 0, 'blur repaints the canvas');
+    assert.equal(fills.includes('#FFFFFF'), false);
+    assert.equal(run('keys.d'), false);
+    assert.equal(run('gameLoop(1050); gameLoop(1100); flashTimer'), 3000);
+    run.setFocused(true);
+    assert.equal(run('gameLoop(8000); flashTimer'), 3000);
+    assert.equal(run('gameLoop(8050); flashTimer'), 3050);
+    assert.ok(fills.includes('#FFFFFF'));
 });
 
 test('browser shortcuts do not move players or consume the shortcut', () => {
@@ -111,6 +135,7 @@ test('maze walls flash every three seconds and restart with the walls hidden', (
 test('the renderer only draws wall tiles during a flash', () => {
     const fills = [];
     const run = loadGame(function () { fills.push(this.fillStyle); });
+    fills.length = 0;
     run(`
         maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
         maze[0][0] = 1;

@@ -160,7 +160,7 @@
                     player.y = OFFSET_Y + ((player.y - previousOffsetY) / previousCellSize) * CELL_SIZE;
                     player.size = CELL_SIZE * PLAYER_SIZE_RATIO;
                 }
-                if (gameOver) render();
+                render();
             }
         }
 
@@ -173,6 +173,7 @@
         let winner = null;
         let wallsVisible = false;
         let flashTimer = 0;
+        let focused = document.hasFocus();
 
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
@@ -188,9 +189,6 @@
                 keys[key] = false;
             }
         }
-
-        // Keyup may occur outside the page after the window loses focus.
-        window.addEventListener('blur', resetKeys);
 
         // ============================================
         // MAZE GENERATION (Recursive Backtracker / DFS)
@@ -493,12 +491,13 @@
         // RENDERING
         // ============================================
         function render() {
+            const showWalls = wallsVisible && focused;
             // Clear canvas
             ctx.fillStyle = COLOR_BACKGROUND;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             // The background already covers hidden walls.
-            if (wallsVisible) {
+            if (showWalls) {
                 ctx.fillStyle = COLOR_WALL_VISIBLE;
                 for (let y = 0; y < GRID_SIZE; y++) {
                     for (let x = 0; x < GRID_SIZE; x++) {
@@ -549,7 +548,7 @@
             }
 
             // Draw flash indicator (subtle)
-            if (wallsVisible) {
+            if (showWalls) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
@@ -560,13 +559,23 @@
         // ============================================
         let lastTime = null;
 
+        window.addEventListener('blur', () => {
+            focused = false;
+            lastTime = null;
+            resetKeys();
+            if (wallsVisible) render();
+        });
+        window.addEventListener('focus', () => {
+            focused = true;
+        });
+
         document.addEventListener('visibilitychange', () => {
             lastTime = null;
             if (document.hidden) resetKeys();
         });
 
         function gameLoop(timestamp) {
-            if (gameOver || document.hidden) {
+            if (gameOver || document.hidden || !focused) {
                 lastTime = null;
             } else {
                 const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
@@ -592,6 +601,7 @@
             wallsVisible = false;
             flashTimer = 0;
             overlay.classList.remove('active');
+            render();
         }
 
         function restartGame() {
