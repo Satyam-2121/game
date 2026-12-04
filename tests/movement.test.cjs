@@ -11,6 +11,7 @@ function loadGame(fillRect = () => {}) {
     const element = {
         classList: { add() {}, remove() {} },
         addEventListener(type, handler) { inputHandlers[type] = handler; },
+        focus() { context.document.activeElement = this; },
     };
     const canvas = { getContext: () => ({ fillRect, strokeRect() {} }) };
     const context = vm.createContext({
@@ -39,6 +40,7 @@ function loadGame(fillRect = () => {}) {
     };
     run.clickRestart = () => inputHandlers.click();
     run.setFocused = focused => inputHandlers[focused ? 'focus' : 'blur']();
+    run.restartHasFocus = () => context.document.activeElement === element;
     return run;
 }
 
@@ -121,6 +123,13 @@ test('the restart button begins a new race and clears held keys', () => {
     assert.equal(run("gameOver"), false);
     assert.equal(run("winner"), null);
     assert.equal(run("keys.d"), false);
+});
+
+test('a finished round moves keyboard focus to the restart button', () => {
+    const run = loadGame();
+    assert.equal(run.restartHasFocus(), false);
+    run("winner = 'BLUE'; showWinScreen();");
+    assert.equal(run.restartHasFocus(), true);
 });
 
 test('maze walls flash every three seconds and restart with the walls hidden', () => {

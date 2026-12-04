@@ -100,7 +100,7 @@
     
     <div id="overlay">
         <div id="winner-text"></div>
-        <button id="restart-hint" type="button">Play again (Space)</button>
+        <button id="restart-hint" type="button" aria-describedby="winner-text">Play again (Space)</button>
     </div>
 
     <div id="controls-hint">
@@ -476,6 +476,7 @@
             winnerText.textContent = winner === 'DRAW' ? 'DRAW!' : `${winner} WINS!`;
             winnerText.className = winner.toLowerCase();
             overlay.classList.add('active');
+            restartButton.focus();
         }
 
         // ============================================
