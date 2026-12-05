@@ -40,6 +40,7 @@ function loadGame(fillRect = () => {}) {
     };
     run.clickRestart = () => inputHandlers.click();
     run.setFocused = focused => inputHandlers[focused ? 'focus' : 'blur']();
+    run.pauseHintVisible = () => !context.document.getElementById('pause-hint').hidden;
     run.restartHasFocus = () => context.document.activeElement === element;
     return run;
 }
@@ -82,11 +83,13 @@ test('an unfocused window pauses a visible wall flash and hides its walls', () =
     run.key('keydown', { key: 'd' });
     fills.length = 0;
     run.setFocused(false);
+    assert.equal(run.pauseHintVisible(), true);
     assert.ok(fills.length > 0, 'blur repaints the canvas');
     assert.equal(fills.includes('#FFFFFF'), false);
     assert.equal(run('keys.d'), false);
     assert.equal(run('gameLoop(1050); gameLoop(1100); flashTimer'), 3000);
     run.setFocused(true);
+    assert.equal(run.pauseHintVisible(), false);
     assert.equal(run('gameLoop(8000); flashTimer'), 3000);
     assert.equal(run('gameLoop(8050); flashTimer'), 3050);
     assert.ok(fills.includes('#FFFFFF'));

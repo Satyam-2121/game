@@ -93,6 +93,11 @@
             text-align: center;
             z-index: 50;
         }
+
+        #pause-hint:not([hidden]) {
+            display: block;
+            margin-top: 4px;
+        }
     </style>
 </head>
 <body>
@@ -105,6 +110,7 @@
 
     <div id="controls-hint">
         Player 1 (Blue): WASD | Player 2 (Red): Arrow Keys | Goal: Reach the green center!
+        <span id="pause-hint" hidden>Paused. Focus this window to resume.</span>
     </div>
 
     <script>
@@ -132,6 +138,7 @@
         const overlay = document.getElementById('overlay');
         const winnerText = document.getElementById('winner-text');
         const restartButton = document.getElementById('restart-hint');
+        const pauseHint = document.getElementById('pause-hint');
 
         let CELL_SIZE;
         let OFFSET_X;
@@ -564,10 +571,12 @@
             focused = false;
             lastTime = null;
             resetKeys();
+            pauseHint.hidden = gameOver;
             if (wallsVisible) render();
         });
         window.addEventListener('focus', () => {
             focused = true;
+            pauseHint.hidden = true;
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -602,6 +611,7 @@
             wallsVisible = false;
             flashTimer = 0;
             overlay.classList.remove('active');
+            pauseHint.hidden = focused;
             render();
         }
 
