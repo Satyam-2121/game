@@ -284,3 +284,20 @@ for (const [player, horizontal, vertical] of [[0, 'd', 's'], [1, 'ArrowRight', '
             'diagonal input grants extra movement speed');
     });
 }
+
+test('movement keys are ignored while the maze is paused or the result is shown', () => {
+    const run = loadGame();
+    run.setFocused(false);
+    assert.equal(run.key('keydown', { key: 'd' }), false);
+    run.setFocused(true);
+    assert.equal(run('keys.d'), false);
+
+    run.setHidden(true);
+    assert.equal(run.key('keydown', { key: 'ArrowRight' }), false);
+    run.setHidden(false);
+    assert.equal(run('keys.ArrowRight'), false);
+
+    run('gameOver = true;');
+    assert.equal(run.key('keydown', { key: 'ArrowRight' }), false);
+    assert.equal(run('keys.ArrowRight'), false);
+});

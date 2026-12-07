@@ -346,39 +346,31 @@
         // ============================================
         // INPUT HANDLING
         // ============================================
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey || e.metaKey || e.altKey) return;
+        function movementKey(key) {
+            return key.length === 1 ? key.toLowerCase() : key;
+        }
 
-            const key = e.key;
-            
-            if (key in keys) {
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey || !focused || document.hidden) return;
+
+            if (gameOver) {
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    if (!e.repeat) restartGame();
+                }
+                return;
+            }
+
+            const key = movementKey(e.key);
+            if (Object.hasOwn(keys, key)) {
                 keys[key] = true;
                 e.preventDefault();
-            }
-            
-            // Handle lowercase wasd
-            if (key.toLowerCase() in keys) {
-                keys[key.toLowerCase()] = true;
-                e.preventDefault();
-            }
-
-            // Restart game
-            if (key === ' ' && gameOver) {
-                e.preventDefault();
-                if (!e.repeat) restartGame();
             }
         });
 
         document.addEventListener('keyup', (e) => {
-            const key = e.key;
-            
-            if (key in keys) {
-                keys[key] = false;
-            }
-            
-            if (key.toLowerCase() in keys) {
-                keys[key.toLowerCase()] = false;
-            }
+            const key = movementKey(e.key);
+            if (Object.hasOwn(keys, key)) keys[key] = false;
         });
 
         // ============================================
