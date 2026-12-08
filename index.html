@@ -491,7 +491,7 @@
         // RENDERING
         // ============================================
         function render() {
-            const showWalls = wallsVisible && focused;
+            const showWalls = wallsVisible && !isPaused();
             // Clear canvas
             ctx.fillStyle = COLOR_BACKGROUND;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -559,25 +559,32 @@
         // ============================================
         let lastTime = null;
 
+        function isPaused() {
+            return !focused || document.hidden;
+        }
+
+        function syncPauseState() {
+            lastTime = null;
+            const paused = isPaused();
+            pauseHint.hidden = gameOver || !paused;
+            if (paused) {
+                resetKeys();
+                if (wallsVisible) render();
+            }
+        }
+
         window.addEventListener('blur', () => {
             focused = false;
-            lastTime = null;
-            resetKeys();
-            pauseHint.hidden = gameOver;
-            if (wallsVisible) render();
+            syncPauseState();
         });
         window.addEventListener('focus', () => {
             focused = true;
-            pauseHint.hidden = true;
+            syncPauseState();
         });
-
-        document.addEventListener('visibilitychange', () => {
-            lastTime = null;
-            if (document.hidden) resetKeys();
-        });
+        document.addEventListener('visibilitychange', syncPauseState);
 
         function gameLoop(timestamp) {
-            if (gameOver || document.hidden || !focused) {
+            if (gameOver || isPaused()) {
                 lastTime = null;
             } else {
                 const dt = lastTime === null ? 0 : (timestamp - lastTime) / 1000;
@@ -603,7 +610,7 @@
             wallsVisible = false;
             flashTimer = 0;
             overlay.classList.remove('active');
-            pauseHint.hidden = focused;
+            pauseHint.hidden = !isPaused();
             render();
         }
 

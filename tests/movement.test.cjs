@@ -301,3 +301,21 @@ test('movement keys are ignored while the maze is paused or the result is shown'
     assert.equal(run.key('keydown', { key: 'ArrowRight' }), false);
     assert.equal(run('keys.ArrowRight'), false);
 });
+
+test('a hidden tab keeps its pause status until it is visible and focused', () => {
+    const run = loadGame();
+    run.setHidden(true);
+    assert.equal(run.pauseHintVisible(), true);
+    run.setFocused(false);
+    run.setFocused(true);
+    assert.equal(run.pauseHintVisible(), true);
+    run.setHidden(false);
+    assert.equal(run.pauseHintVisible(), false);
+
+    run.setFocused(false);
+    run.setHidden(true);
+    run.setHidden(false);
+    assert.equal(run.pauseHintVisible(), true);
+    run.setFocused(true);
+    assert.equal(run.pauseHintVisible(), false);
+});
