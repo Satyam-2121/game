@@ -319,3 +319,15 @@ test('a hidden tab keeps its pause status until it is visible and focused', () =
     run.setFocused(true);
     assert.equal(run.pauseHintVisible(), false);
 });
+
+test('the goal excludes the tiles directly to its right and below', () => {
+    for (const [column, row, wins] of [[9, 9, true], [11.9, 11.9, true], [12, 10, false], [10, 12, false]]) {
+        const run = loadGame();
+        assert.equal(run(`
+            CELL_SIZE = 20; OFFSET_X = 0; OFFSET_Y = 0;
+            players = [{ x: ${column} * CELL_SIZE - 7, y: ${row} * CELL_SIZE - 7, size: 14, name: 'BLUE' }];
+            checkWin();
+            gameOver;
+        `), wins, `goal check at column ${column}, row ${row}`);
+    }
+});

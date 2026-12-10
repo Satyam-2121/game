@@ -461,8 +461,8 @@
                 const playerCenterX = p.x + p.size / 2;
                 const playerCenterY = p.y + p.size / 2;
 
-                return playerCenterX >= goalLeft && playerCenterX <= goalRight &&
-                    playerCenterY >= goalTop && playerCenterY <= goalBottom;
+                return playerCenterX >= goalLeft && playerCenterX < goalRight &&
+                    playerCenterY >= goalTop && playerCenterY < goalBottom;
             });
             if (!finishers.length) return;
 
