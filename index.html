@@ -61,7 +61,15 @@
             color: #FF4444;
         }
 
-        #restart-hint {
+        #round-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        #round-actions button {
             font-family: Arial, sans-serif;
             font-size: 18px;
             color: #FFFFFF;
@@ -69,11 +77,10 @@
             border: 1px solid #AAAAAA;
             border-radius: 4px;
             padding: 8px 16px;
-            margin-top: 24px;
             cursor: pointer;
         }
 
-        #restart-hint:focus-visible {
+        #round-actions button:focus-visible {
             outline: 2px solid #FFFFFF;
             outline-offset: 4px;
         }
@@ -105,7 +112,10 @@
     
     <div id="overlay">
         <div id="winner-text"></div>
-        <button id="restart-hint" type="button" aria-describedby="winner-text">Play again (Space)</button>
+        <div id="round-actions">
+            <button id="restart-hint" type="button" aria-describedby="winner-text">New maze (Space)</button>
+            <button id="rematch-button" type="button">Rematch (swap starts)</button>
+        </div>
     </div>
 
     <div id="controls-hint">
@@ -139,6 +149,7 @@
         const winnerText = document.getElementById('winner-text');
         const restartButton = document.getElementById('restart-hint');
         const pauseHint = document.getElementById('pause-hint');
+        const rematchButton = document.getElementById('rematch-button');
 
         let CELL_SIZE;
         let OFFSET_X;
@@ -178,6 +189,7 @@
         let players = [];
         let gameOver = false;
         let winner = null;
+        let swappedStarts = false;
         let wallsVisible = false;
         let flashTimer = 0;
         let focused = document.hasFocus();
@@ -321,21 +333,24 @@
 
         function initPlayers() {
             const { topLeftSpawn, bottomRightSpawn } = findSpawnPoints();
+            const [blueSpawn, redSpawn] = swappedStarts
+                ? [bottomRightSpawn, topLeftSpawn]
+                : [topLeftSpawn, bottomRightSpawn];
             const playerSize = CELL_SIZE * PLAYER_SIZE_RATIO;
 
             players = [
                 {
                     // Player 1 - Blue
-                    x: OFFSET_X + topLeftSpawn.x * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
-                    y: OFFSET_Y + topLeftSpawn.y * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
+                    x: OFFSET_X + blueSpawn.x * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
+                    y: OFFSET_Y + blueSpawn.y * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
                     size: playerSize,
                     color: COLOR_PLAYER1,
                     name: 'BLUE'
                 },
                 {
                     // Player 2 - Red
-                    x: OFFSET_X + bottomRightSpawn.x * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
-                    y: OFFSET_Y + bottomRightSpawn.y * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
+                    x: OFFSET_X + redSpawn.x * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
+                    y: OFFSET_Y + redSpawn.y * CELL_SIZE + (CELL_SIZE - playerSize) / 2,
                     size: playerSize,
                     color: COLOR_PLAYER2,
                     name: 'RED'
@@ -354,7 +369,7 @@
             if (e.ctrlKey || e.metaKey || e.altKey || !focused || document.hidden) return;
 
             if (gameOver) {
-                if (e.key === ' ') {
+                if (e.key === ' ' && e.target !== rematchButton) {
                     e.preventDefault();
                     if (!e.repeat) restartGame();
                 }
@@ -602,8 +617,15 @@
         // ============================================
         // GAME INITIALIZATION
         // ============================================
-        function initGame() {
-            generateMaze();
+        function initGame({ keepMaze = false } = {}) {
+            if (keepMaze) {
+                swappedStarts = !swappedStarts;
+            } else {
+                generateMaze();
+                swappedStarts = false;
+            }
+            resetKeys();
+            lastTime = null;
             initPlayers();
             gameOver = false;
             winner = null;
@@ -615,13 +637,16 @@
         }
 
         function restartGame() {
-            resetKeys();
-            lastTime = null;
             initGame();
+        }
+
+        function rematchGame() {
+            if (gameOver) initGame({ keepMaze: true });
         }
 
         // Start the game
         restartButton.addEventListener('click', restartGame);
+        rematchButton.addEventListener('click', rematchGame);
         initGame();
         requestAnimationFrame(gameLoop);
     </script>

@@ -8,11 +8,14 @@ function loadGame(fillRect = () => {}) {
     const inputHandlers = {};
     const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-    const element = {
+    const makeElement = id => ({
         classList: { add() {}, remove() {} },
-        addEventListener(type, handler) { inputHandlers[type] = handler; },
+        addEventListener(type, handler) { inputHandlers[id + ':' + type] = handler; },
         focus() { context.document.activeElement = this; },
-    };
+    });
+    const restart = makeElement('restart');
+    const rematch = makeElement('rematch');
+    const element = makeElement('other');
     const canvas = { getContext: () => ({ fillRect, strokeRect() {} }) };
     const context = vm.createContext({
         window: {
@@ -22,7 +25,7 @@ function loadGame(fillRect = () => {}) {
         },
         document: {
             hasFocus: () => true,
-            getElementById: id => id === 'gameCanvas' ? canvas : element,
+            getElementById: id => id === 'gameCanvas' ? canvas : id === 'restart-hint' ? restart : id === 'rematch-button' ? rematch : element,
             addEventListener(type, handler) { inputHandlers[type] = handler; },
         },
         requestAnimationFrame() {},
@@ -38,10 +41,12 @@ function loadGame(fillRect = () => {}) {
         context.document.hidden = hidden;
         inputHandlers.visibilitychange();
     };
-    run.clickRestart = () => inputHandlers.click();
+    run.clickRestart = () => inputHandlers['restart:click']();
+    run.clickRematch = () => inputHandlers['rematch:click']();
+    run.rematchTarget = rematch;
     run.setFocused = focused => inputHandlers[focused ? 'focus' : 'blur']();
     run.pauseHintVisible = () => !context.document.getElementById('pause-hint').hidden;
-    run.restartHasFocus = () => context.document.activeElement === element;
+    run.restartHasFocus = () => context.document.activeElement === restart;
     return run;
 }
 
@@ -330,4 +335,37 @@ test('the goal excludes the tiles directly to its right and below', () => {
             gameOver;
         `), wins, `goal check at column ${column}, row ${row}`);
     }
+});
+
+
+test('rematches replay the same layout with switched starts but unchanged player identities', () => {
+    const run = loadGame();
+    const snapshot = () => JSON.parse(run('JSON.stringify(players)'));
+    const initial = snapshot();
+    run('const originalMaze = maze;');
+    const layout = run('JSON.stringify(maze)');
+    run("gameOver = true; winner = 'RED'; players[0].x += 50; flashTimer = 3100; wallsVisible = true; lastTime = 1000; keys.w = true;");
+    assert.equal(run.key('keydown', { key: ' ', target: run.rematchTarget }), false);
+    assert.equal(run('gameOver'), true);
+    run.clickRematch();
+    assert.equal(run('maze === originalMaze'), true);
+    assert.equal(run('JSON.stringify(maze)'), layout);
+    assert.equal(run('gameOver || winner !== null || wallsVisible || keys.w || lastTime !== null || flashTimer !== 0'), false);
+    const swapped = snapshot();
+    for (const [index, player] of swapped.entries()) {
+        assert.equal(player.name, initial[index].name);
+        assert.equal(player.color, initial[index].color);
+        assert.equal(player.x, initial[1 - index].x);
+        assert.equal(player.y, initial[1 - index].y);
+    }
+    run('gameOver = true;');
+    run.clickRematch();
+    assert.deepEqual(snapshot(), initial);
+
+    run('gameOver = true;');
+    run.clickRematch();
+    run('gameOver = true;');
+    run.clickRestart();
+    assert.equal(run('maze === originalMaze'), false);
+    assert.deepEqual(snapshot(), initial);
 });

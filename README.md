@@ -16,8 +16,9 @@ needed. Both players use the same keyboard:
 
 The walls flash briefly every three seconds of active play. Switching tabs
 or leaving the browser window pauses the game; return to the visible tab
-and focus the window to resume. After a race, press Space or click
-**Play again** to generate a new maze.
+and focus the window to resume. After a race, press Space or select **New maze** for a new layout.
+Select **Rematch (swap starts)** to race through the same layout from opposite
+starts. Both players keep their colors and controls.
 
 ## Run tests
 
