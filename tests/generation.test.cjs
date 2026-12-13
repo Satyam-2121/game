@@ -65,3 +65,21 @@ test('both players can reach the goal from distinct starts on seeded layouts', (
         }
     }
 });
+
+
+test('the maze stays square and its outer boundary stays closed', () => {
+    const generate = loadGenerator();
+    for (let seed = 1; seed <= 64; seed++) {
+        const { maze } = generate(seed);
+        const last = maze.length - 1;
+        assert.ok(last >= 4, `seed ${seed}: space for the goal and border`);
+        for (const [index, row] of maze.entries()) {
+            assert.equal(row.length, maze.length, `seed ${seed}: square grid`);
+            assert.equal(row[0], 1, `seed ${seed}: left wall`);
+            assert.equal(row[last], 1, `seed ${seed}: right wall`);
+            if (index === 0 || index === last) {
+                assert.ok(row.every(tile => tile === 1), `seed ${seed}: top and bottom walls`);
+            }
+        }
+    }
+});

@@ -24,8 +24,8 @@ and focus the window to resume. After a race, press Space or click
 With Node.js 20 or later, run:
 
 ```sh
-node --test tests/movement.test.cjs
+node --test tests/*.test.cjs
 ```
 
 The tests load the script from `index.html` and check collision, movement,
-resize, pause, and race behavior without opening a browser.
+resize, pause, race behavior, and valid generated mazes without opening a browser.
