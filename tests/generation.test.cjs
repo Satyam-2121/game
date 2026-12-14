@@ -83,3 +83,20 @@ test('the maze stays square and its outer boundary stays closed', () => {
         }
     }
 });
+
+test('the displayed goal is a full 3-by-3 open area on generated layouts', () => {
+    const generate = loadGenerator();
+    for (let seed = 1; seed <= 64; seed++) {
+        const { maze, topLeftSpawn, bottomRightSpawn } = generate(seed);
+        const center = Math.floor(maze.length / 2);
+        for (let y = center - 1; y <= center + 1; y++) {
+            for (let x = center - 1; x <= center + 1; x++) {
+                assert.equal(maze[y][x], 0, `seed ${seed}: goal tile at ${x},${y} is open`);
+            }
+        }
+        for (const { x, y } of [topLeftSpawn, bottomRightSpawn]) {
+            assert.ok(Math.abs(x - center) > 1 || Math.abs(y - center) > 1,
+                `seed ${seed}: a player does not start in the goal`);
+        }
+    }
+});
