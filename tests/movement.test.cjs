@@ -58,6 +58,26 @@ test('starting or resuming the tab does not advance the game for unplayed time',
     assert.equal(run('gameLoop(8050); flashTimer'), 100);
 });
 
+test('resizing preserves both players’ fractional maze positions and scales their sizes', () => {
+    const run = loadGame();
+    const readPositions = () => JSON.parse(run(`JSON.stringify(players.map(player => ({
+        x: (player.x - OFFSET_X) / CELL_SIZE,
+        y: (player.y - OFFSET_Y) / CELL_SIZE,
+        size: player.size / CELL_SIZE,
+    })))`));
+    run(`players[0].x += CELL_SIZE * 0.13; players[1].y -= CELL_SIZE * 0.21;`);
+    const before = readPositions();
+    const originalCellSize = run('CELL_SIZE');
+    run('window.innerWidth = 360; window.innerHeight = 740; resizeCanvas();');
+    assert.notEqual(run('CELL_SIZE'), originalCellSize);
+    for (const [i, player] of readPositions().entries()) {
+        for (const key of ['x', 'y', 'size']) {
+            assert.ok(Math.abs(player[key] - before[i][key]) < 1e-9,
+                `resize changed player ${i + 1}’s maze-relative ${key}`);
+        }
+    }
+});
+
 test('a finished race stops repainting until resize or restart', () => {
     let draws = 0;
     const run = loadGame(() => { draws++; });
