@@ -58,6 +58,22 @@ test('starting or resuming the tab does not advance the game for unplayed time',
     assert.equal(run('gameLoop(8050); flashTimer'), 100);
 });
 
+test('a delayed animation frame advances at most 100 ms of movement and flash time', () => {
+    const run = loadGame();
+    const travel = run(`
+        CELL_SIZE = 20; OFFSET_X = 0; OFFSET_Y = 0;
+        maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+        players[0].x = 60; players[0].y = 60; players[0].size = 14;
+        players[1].x = 320; players[1].y = 320; players[1].size = 14;
+        keys.d = true;
+        gameLoop(1000);
+        gameLoop(2500);
+        players[0].x - 60;
+    `);
+    assert.ok(Math.abs(travel - 14.4) < 1e-9);
+    assert.equal(run('flashTimer'), 100);
+});
+
 test('resizing preserves both players’ fractional maze positions and scales their sizes', () => {
     const run = loadGame();
     const readPositions = () => JSON.parse(run(`JSON.stringify(players.map(player => ({
