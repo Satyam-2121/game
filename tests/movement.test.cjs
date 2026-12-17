@@ -143,6 +143,20 @@ test('browser shortcuts do not move players or consume the shortcut', () => {
     assert.equal(run('keys.w'), false);
 });
 
+test('a held movement key does not restart movement after focus returns', () => {
+    const run = loadGame();
+    run.key('keydown', { key: 'd', repeat: false });
+    run.key('keydown', { key: 'd', repeat: true });
+    assert.equal(run('keys.d'), true);
+    run.setFocused(false);
+    run.setFocused(true);
+    assert.equal(run.key('keydown', { key: 'd', repeat: true }), true);
+    assert.equal(run('keys.d'), false);
+    run.key('keyup', { key: 'd' });
+    run.key('keydown', { key: 'd', repeat: false });
+    assert.equal(run('keys.d'), true);
+});
+
 test('a held space key leaves the result visible until a fresh press', () => {
     const run = loadGame();
     run('gameOver = true; winner = "BLUE";');

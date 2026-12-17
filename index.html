@@ -363,8 +363,9 @@
 
             const key = movementKey(e.key);
             if (Object.hasOwn(keys, key)) {
-                keys[key] = true;
                 e.preventDefault();
+                // After a pause, a held key must be released before it can move again.
+                if (!e.repeat) keys[key] = true;
             }
         });
 
