@@ -100,3 +100,24 @@ test('the displayed goal is a full 3-by-3 open area on generated layouts', () =>
         }
     }
 });
+
+test('every open tile belongs to one connected maze on seeded layouts', () => {
+    const generate = loadGenerator();
+    for (let seed = 1; seed <= 64; seed++) {
+        const { maze, topLeftSpawn } = generate(seed);
+        const size = maze.length;
+        const queue = [[topLeftSpawn.x, topLeftSpawn.y]];
+        const seen = new Set([topLeftSpawn.y * size + topLeftSpawn.x]);
+        for (const [x, y] of queue) {
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const nx = x + dx, ny = y + dy;
+                const key = ny * size + nx;
+                if (maze[ny]?.[nx] !== 0 || seen.has(key)) continue;
+                seen.add(key);
+                queue.push([nx, ny]);
+            }
+        }
+        const openTiles = maze.flat().filter(tile => tile === 0).length;
+        assert.equal(seen.size, openTiles, `seed ${seed}: no disconnected corridors`);
+    }
+});
