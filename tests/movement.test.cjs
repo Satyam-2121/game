@@ -381,3 +381,19 @@ test('the goal excludes the tiles directly to its right and below', () => {
         `), wins, `goal check at column ${column}, row ${row}`);
     }
 });
+
+test('diagonal movement slides along a wall instead of sticking or crossing it', () => {
+    const run = loadGame();
+    const travel = JSON.parse(run(`
+        CELL_SIZE = 20; OFFSET_X = 0; OFFSET_Y = 0;
+        maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+        for (const row of maze) row[4] = 1;
+        players[0].x = 67.9; players[0].y = 60; players[0].size = 14;
+        players[1].x = 320; players[1].y = 320; players[1].size = 14;
+        keys.d = true; keys.s = true;
+        updatePlayers(0.1);
+        JSON.stringify({ x: players[0].x, y: players[0].y });
+    `));
+    assert.equal(travel.x, 67.9);
+    assert.ok(travel.y > 60);
+});
