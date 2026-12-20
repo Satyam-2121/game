@@ -22,7 +22,10 @@ function loadGame(fillRect = () => {}) {
         },
         document: {
             hasFocus: () => true,
-            getElementById: id => id === 'gameCanvas' ? canvas : element,
+            getElementById: id => id === 'gameCanvas' ? canvas : id === 'board-area' ? {
+                get clientWidth() { return context.window.innerWidth; },
+                get clientHeight() { return context.window.innerHeight - 56; },
+            } : element,
             addEventListener(type, handler) { inputHandlers[type] = handler; },
         },
         requestAnimationFrame() {},

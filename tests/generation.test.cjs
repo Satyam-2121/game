@@ -25,7 +25,10 @@ function loadGenerator() {
         document: {
             hasFocus: () => true,
             addEventListener() {},
-            getElementById: id => id === 'gameCanvas' ? canvas : element,
+            getElementById: id => id === 'gameCanvas' ? canvas : id === 'board-area' ? {
+                get clientWidth() { return context.window.innerWidth; },
+                get clientHeight() { return context.window.innerHeight - 56; },
+            } : element,
         },
         requestAnimationFrame() {},
     });

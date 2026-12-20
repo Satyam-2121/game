@@ -18,7 +18,19 @@
             background-color: #000000;
         }
 
+        body {
+            display: grid;
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        #board-area {
+            position: relative;
+            min-width: 0;
+        }
+
         canvas {
+            position: absolute;
+            inset: 0;
             display: block;
             background-color: #000000;
         }
@@ -79,10 +91,8 @@
         }
 
         #controls-hint {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
+            justify-self: center;
+            margin: 0 12px 8px;
             font-family: Arial, sans-serif;
             font-size: 14px;
             color: #EEEEEE;
@@ -91,17 +101,21 @@
             max-width: calc(100% - 24px);
             padding: 6px 10px;
             text-align: center;
-            z-index: 50;
         }
 
-        #pause-hint:not([hidden]) {
+        #pause-hint {
             display: block;
             margin-top: 4px;
+        }
+
+        /* Keep the same board size when focus changes. */
+        #pause-hint[hidden] {
+            visibility: hidden;
         }
     </style>
 </head>
 <body>
-    <canvas id="gameCanvas"></canvas>
+    <div id="board-area"><canvas id="gameCanvas"></canvas></div>
     
     <div id="overlay">
         <div id="winner-text"></div>
@@ -133,6 +147,7 @@
         // ============================================
         // CANVAS SETUP
         // ============================================
+        const boardArea = document.getElementById('board-area');
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const overlay = document.getElementById('overlay');
@@ -148,8 +163,8 @@
             const previousCellSize = CELL_SIZE;
             const previousOffsetX = OFFSET_X;
             const previousOffsetY = OFFSET_Y;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            canvas.width = boardArea.clientWidth;
+            canvas.height = boardArea.clientHeight;
             
             // Calculate cell size to fit the maze on screen with some padding
             const maxWidth = canvas.width * 0.9;
