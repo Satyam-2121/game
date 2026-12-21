@@ -400,3 +400,24 @@ test('diagonal movement slides along a wall instead of sticking or crossing it',
     assert.equal(travel.x, 67.9);
     assert.ok(travel.y > 60);
 });
+
+test('the playable board fits inside the canvas area above the HUD', () => {
+    const run = loadGame();
+    const sizes = [[568, 320], [667, 375], [390, 844]];
+    for (const [width, height] of sizes) {
+        const board = JSON.parse(run(`
+            window.innerWidth = ${width};
+            window.innerHeight = ${height};
+            resizeCanvas();
+            JSON.stringify([canvas.width, canvas.height, OFFSET_X, OFFSET_Y, GRID_SIZE * CELL_SIZE]);
+        `));
+        const [canvasWidth, canvasHeight, left, top, span] = board;
+        assert.equal(canvasWidth, width);
+        assert.equal(canvasHeight, height - 56);
+        assert.ok(left >= 0 && left + span <= canvasWidth);
+        assert.ok(top >= 0 && top + span <= canvasHeight);
+        run.setFocused(false);
+        assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width, canvas.height, OFFSET_X, OFFSET_Y, GRID_SIZE * CELL_SIZE])')), board);
+        run.setFocused(true);
+    }
+});
