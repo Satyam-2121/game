@@ -16,7 +16,9 @@ needed. Both players use the same keyboard:
 
 The walls flash briefly every three seconds of active play. Switching tabs
 or leaving the browser window pauses the game; return to the visible tab
-and focus the window to resume. After a race, press Space or click
+and focus the window to resume. Release any held movement keys and press
+them again; movement does not restart automatically after focus returns.
+After a race, press Space or click
 **Play again** to generate a new maze.
 
 ## Run tests
