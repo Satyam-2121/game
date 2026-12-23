@@ -421,3 +421,22 @@ test('the playable board fits inside the canvas area above the HUD', () => {
         run.setFocused(true);
     }
 });
+
+test('opposing movement keys cancel without stopping the other player', () => {
+    const run = loadGame();
+    run(`
+        CELL_SIZE = 20; OFFSET_X = 0; OFFSET_Y = 0;
+        maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+        players[0].x = 60; players[0].y = 60; players[0].size = 14;
+        players[1].x = 320; players[1].y = 320; players[1].size = 14;
+    `);
+    for (const key of ['a', 'd', 'ArrowUp']) run.key('keydown', { key });
+    run('updatePlayers(0.05)');
+    assert.equal(run('players[0].x'), 60);
+    assert.ok(run('players[1].y') < 320);
+    run.key('keyup', { key: 'a' });
+    const redBefore = run('players[1].y');
+    run('updatePlayers(0.05)');
+    assert.ok(run('players[0].x') > 60);
+    assert.ok(run('players[1].y') < redBefore);
+});
