@@ -440,3 +440,16 @@ test('opposing movement keys cancel without stopping the other player', () => {
     assert.ok(run('players[0].x') > 60);
     assert.ok(run('players[1].y') < redBefore);
 });
+
+test('wall collisions occur at the same maze-relative position at every viewport size', () => {
+    for (const cellSize of [1, 6, 20, 25, 40]) {
+        const run = loadGame();
+        run(`
+            CELL_SIZE = ${cellSize}; OFFSET_X = 0; OFFSET_Y = 0;
+            maze = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+            for (const row of maze) row[4] = 1;
+        `);
+        assert.equal(run('checkWallCollision(3.38 * CELL_SIZE, 3 * CELL_SIZE, 0.7 * CELL_SIZE)'), false);
+        assert.equal(run('checkWallCollision(3.43 * CELL_SIZE, 3 * CELL_SIZE, 0.7 * CELL_SIZE)'), true);
+    }
+});
