@@ -366,7 +366,13 @@
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey || e.metaKey || e.altKey || !focused || document.hidden) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) {
+                // A browser shortcut can consume keyup events. Clear held movement
+                // rather than leaving either player moving after the shortcut.
+                resetKeys();
+                return;
+            }
+            if (!focused || document.hidden) return;
 
             if (gameOver) {
                 if (e.key === ' ') {

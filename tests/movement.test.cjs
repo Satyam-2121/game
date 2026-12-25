@@ -453,3 +453,19 @@ test('wall collisions occur at the same maze-relative position at every viewport
         assert.equal(run('checkWallCollision(3.43 * CELL_SIZE, 3 * CELL_SIZE, 0.7 * CELL_SIZE)'), true);
     }
 });
+
+test('browser shortcuts clear previously held input without consuming the shortcut', () => {
+    for (const [key, modifier] of [['Control', 'ctrlKey'], ['Meta', 'metaKey'], ['Alt', 'altKey']]) {
+        const run = loadGame();
+        run.key('keydown', { key: 'd', repeat: false });
+        run.key('keydown', { key: 'ArrowLeft', repeat: false });
+        assert.equal(run('keys.d && keys.ArrowLeft'), true);
+        assert.equal(run.key('keydown', { key, [modifier]: true }), false);
+        assert.equal(run('keys.d || keys.ArrowLeft'), false);
+        run.key('keydown', { key: 'd', repeat: true });
+        assert.equal(run('keys.d'), false, 'repeat cannot revive held movement');
+        run.key('keyup', { key: 'd' });
+        run.key('keydown', { key: 'd', repeat: false });
+        assert.equal(run('keys.d'), true);
+    }
+});
