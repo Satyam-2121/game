@@ -469,3 +469,22 @@ test('browser shortcuts clear previously held input without consuming the shortc
         assert.equal(run('keys.d'), true);
     }
 });
+
+test('changing Shift while holding WASD does not leave movement stuck', () => {
+    const run = loadGame();
+    run.key('keydown', { key: 'W', shiftKey: true, repeat: false });
+    run.key('keydown', { key: 'ArrowRight', repeat: false });
+    assert.equal(run('keys.w && keys.ArrowRight'), true);
+    run.key('keyup', { key: 'Shift' });
+    run.key('keyup', { key: 'w' });
+    assert.equal(run('keys.w'), false);
+    assert.equal(run('keys.ArrowRight'), true);
+
+    run.key('keydown', { key: 'd', repeat: false });
+    run.key('keydown', { key: 'Shift', shiftKey: true });
+    run.key('keyup', { key: 'D', shiftKey: true });
+    assert.equal(run('keys.d'), false);
+    assert.equal(run('keys.ArrowRight'), true);
+    run.key('keyup', { key: 'ArrowRight', shiftKey: true });
+    assert.equal(run('Object.values(keys).some(Boolean)'), false);
+});
