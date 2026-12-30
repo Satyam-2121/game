@@ -21,6 +21,7 @@
         body {
             display: grid;
             grid-template-rows: minmax(0, 1fr) auto;
+            grid-template-columns: minmax(0, 1fr);
         }
 
         #board-area {
@@ -124,7 +125,7 @@
 
     <div id="controls-hint">
         Player 1 (Blue): WASD | Player 2 (Red): Arrow Keys | Goal: Reach the green center!
-        <span id="pause-hint" hidden>Paused. Focus this window, then press movement keys again.</span>
+        <span id="pause-hint" hidden>Paused. Focus or enlarge this window, then press movement keys again.</span>
     </div>
 
     <script>
@@ -158,13 +159,16 @@
         let CELL_SIZE;
         let OFFSET_X;
         let OFFSET_Y;
+        let boardFits = true;
 
         function resizeCanvas() {
             const previousCellSize = CELL_SIZE;
+            const previousBoardFits = boardFits;
             const previousOffsetX = OFFSET_X;
             const previousOffsetY = OFFSET_Y;
             canvas.width = boardArea.clientWidth;
             canvas.height = boardArea.clientHeight;
+            boardFits = canvas.width >= GRID_SIZE && canvas.height >= GRID_SIZE;
             
             // Calculate cell size to fit the maze on screen with some padding
             const maxWidth = canvas.width * 0.9;
@@ -182,6 +186,7 @@
                     player.y = OFFSET_Y + ((player.y - previousOffsetY) / previousCellSize) * CELL_SIZE;
                     player.size = CELL_SIZE * PLAYER_SIZE_RATIO;
                 }
+                if (previousBoardFits !== boardFits) syncPauseState();
                 render();
             }
         }
@@ -372,7 +377,7 @@
                 resetKeys();
                 return;
             }
-            if (!focused || document.hidden) return;
+            if (isPaused()) return;
 
             if (gameOver) {
                 if (e.key === ' ') {
@@ -518,6 +523,7 @@
             // Clear canvas
             ctx.fillStyle = COLOR_BACKGROUND;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if (!boardFits) return;
 
             // The background already covers hidden walls.
             if (showWalls) {
@@ -583,7 +589,7 @@
         let lastTime = null;
 
         function isPaused() {
-            return !focused || document.hidden;
+            return !focused || document.hidden || !boardFits;
         }
 
         function syncPauseState() {
@@ -633,7 +639,7 @@
             wallsVisible = false;
             flashTimer = 0;
             overlay.classList.remove('active');
-            pauseHint.hidden = !isPaused();
+            syncPauseState();
             render();
         }
 

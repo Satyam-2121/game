@@ -15,8 +15,9 @@ needed. Both players use the same keyboard:
 | Red | Arrow keys |
 
 The walls flash briefly every three seconds of active play. Switching tabs
-or leaving the browser window pauses the game; return to the visible tab
-and focus the window to resume. Release any held movement keys and press
+or leaving the browser window pauses the game. A window that is too small
+to fit the maze also pauses play. Return to the visible tab, focus the window
+and enlarge it if necessary to resume. Release any held movement keys and press
 them again; movement does not restart automatically after focus returns.
 After a race, press Space or click
 **Play again** to generate a new maze.

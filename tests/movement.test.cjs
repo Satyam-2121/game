@@ -488,3 +488,29 @@ test('changing Shift while holding WASD does not leave movement stuck', () => {
     run.key('keyup', { key: 'ArrowRight', shiftKey: true });
     assert.equal(run('Object.values(keys).some(Boolean)'), false);
 });
+
+test('an undersized board pauses play without losing maze-relative positions', () => {
+    const run = loadGame();
+    run('gameLoop(1000); gameLoop(1050);');
+    const logical = () => JSON.parse(run('JSON.stringify(players.map(p => [(p.x-OFFSET_X)/CELL_SIZE, (p.y-OFFSET_Y)/CELL_SIZE]))'));
+    const positions = logical();
+    run.key('keydown', { key: 'd', repeat: false });
+    run('window.innerHeight = 60; resizeCanvas();');
+    assert.equal(run('isPaused()'), true);
+    assert.equal(run('keys.d'), false);
+    assert.equal(run.pauseHintVisible(), true);
+    assert.equal(run.key('keydown', { key: 'd', repeat: false }), false);
+    assert.equal(run('gameLoop(5000); flashTimer'), 50);
+    run('window.innerHeight = 600; resizeCanvas();');
+    assert.equal(run('isPaused()'), false);
+    assert.equal(run.pauseHintVisible(), false);
+    for (const [i, point] of logical().entries()) {
+        assert.ok(Math.abs(point[0] - positions[i][0]) < 1e-9);
+        assert.ok(Math.abs(point[1] - positions[i][1]) < 1e-9);
+    }
+    assert.equal(run('gameLoop(8000); flashTimer'), 50);
+    assert.equal(run.key('keydown', { key: 'd', repeat: true }), true);
+    assert.equal(run('keys.d'), false);
+    run.key('keydown', { key: 'd', repeat: false });
+    assert.equal(run('keys.d'), true);
+});
